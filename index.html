@@ -276,7 +276,7 @@ function renderSituation(){
  var ids=qs.map(function(q){return q.id;}).filter(function(id){return Object.prototype.hasOwnProperty.call(state.answers,id)&&state.answers[id]!==null;});
  var scored=CONFIG.candidates.map(function(c){
   var total=0,weightTotal=0,known=0;
-  qs.forEach(function(q){var w=weights[q.theme]||0;var pos=(state.byCandidate[c.id]||{})[q.id];if(w&&pos&&pos.value!==null){known++;weightTotal+=w; if(Object.prototype.hasOwnProperty.call(state.answers,q.id)&&state.answers[q.id]!==null){total+=w*(100-25*Math.abs(Number(state.answers[q.id])-pos.value));}}});
+  qs.forEach(function(q){var w=weights[q.theme]||0;var pos=(state.byCandidate[c.id]||{})[q.id];var answered=Object.prototype.hasOwnProperty.call(state.answers,q.id)&&state.answers[q.id]!==null;if(w&&answered&&pos&&pos.value!==null){known++;weightTotal+=w;total+=w*(100-25*Math.abs(Number(state.answers[q.id])-pos.value));}});
   return {c:c,score:weightTotal?total/weightTotal:null,known:known};
  }).filter(function(x){return x.score!==null;}).sort(function(a,b){return b.score-a.score;});
  var out="<p>Les thèmes sont pondérés selon les éléments déclarés : "+themes.map(function(t){return esc(t)+" (poids "+weights[t]+")";}).join(" ; ")+".</p>";
