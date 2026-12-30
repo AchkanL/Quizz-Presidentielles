@@ -117,7 +117,7 @@ function parseCSV(text){
  var head=rows.shift().map(function(x){return x.trim().replace(/^\uFEFF/,"");});
  return rows.filter(function(r){return r.some(function(v){return v!=="";});}).map(function(r){var o={};head.forEach(function(k,i){o[k]=(r[i]||"").trim();});return o;});
 }
-function normalizeTheme(t){return String(t||"Autres").replace(/\s*&\s*/g," et ");}
+function normalizeTheme(t){var s=String(t||"Autres").replace(/\s*&\s*/g," et ");if(s==="Économie et travail")return "Économie et travail";if(s==="Écologie et énergie")return "Écologie";if(s==="Société et santé")return "Société et institutions";return s;}
 function buildData(rows){
  var allowed={};CONFIG.candidates.forEach(function(c){allowed[c.id]=c;});
  function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
@@ -296,7 +296,8 @@ function renderSituation(){
  cross+="</p><p class='muted'>Cette analyse reste une comparaison de positions déclarées. Pour mesurer des effets concrets (impôt, prestations, retraite, logement, énergie), il faudra relier chaque mesure chiffrée à des profils-types et à des hypothèses explicites.</p>";
  $("#cross-results").innerHTML=cross;
 }
-\nfunction save(){try{localStorage.setItem("quiz-presidentielles-2027",JSON.stringify(state.answers));}catch(e){}}
+
+function save(){try{localStorage.setItem("quiz-presidentielles-2027",JSON.stringify(state.answers));}catch(e){}}
 function loadSaved(){try{var v=JSON.parse(localStorage.getItem("quiz-presidentielles-2027")||"{}");if(v&&typeof v==="object")state.answers=v;}catch(e){}}
 function renderCandidateNote(){
  $("#candidate-note").innerHTML="<b>Les dix personnalités retenues</b><p>"+CONFIG.candidates.map(function(c){return c.rank+". "+esc(c.name)+" ("+String(c.poll).replace(".",",")+" %)";}).join(" · ")+"</p><small>Classement indicatif d’après la moyenne des sondages au 30/12/2026. Il s’agit d’une photographie datée, pas d’une liste de candidatures officielles.</small>";
