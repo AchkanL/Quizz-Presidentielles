@@ -17,7 +17,7 @@ Questionnaire citoyen de comparaison entre les réponses de l'utilisateur et les
 La sélection est une photographie de la moyenne des intentions de vote sur 45 jours, selon le jeu de données référencé sur data.gouv.fr :
 https://www.data.gouv.fr/datasets/sondages-presidentielle-2027-moyenne-des-intentions-de-vote-au-premier-tour-et-duels-du-second-tour
 
-Période de référence enregistrée dans cette version : 27 octobre au 11 décembre 2026. Ce classement n'est pas une prévision ni une liste de candidatures officielles. La sélection est définie dans `data.js`.
+Période de référence enregistrée dans cette version : photographie du 30 décembre 2026. Source : https://sondage-presidentielle2027.fr/. Ce classement n'est pas une prévision ni une liste de candidatures officielles. La sélection est définie dans `data.js`.
 
 ## Mise à jour des données
 
