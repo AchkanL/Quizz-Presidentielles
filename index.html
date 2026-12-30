@@ -1,83 +1,274 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Comparez vos réponses aux positions publiques et sourcées des dix personnalités les mieux placées dans la moyenne des sondages présidentiels 2027.">
 <title>Qui me ressemble en 2027 ?</title>
 <style>
-:root{--bg:#f3f6f4;--ink:#14283b;--soft:#566879;--line:#c5d1cc;--acc:#1f5fa8;--alt:#b4532a}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101c26;--ink:#e6eef2;--soft:#9fb0bd;--line:#304353;--acc:#7db4f0;--alt:#e99a72}}
-body{margin:0 auto;max-width:42rem;padding:1.2rem;background:var(--bg);color:var(--ink);font:1rem/1.55 Georgia,serif}
-h1{font-size:2rem;line-height:1.15}h2{margin-top:2.5rem;border-bottom:3px solid var(--ink)}
-button,select,.btn{font:inherit;padding:.45rem .7rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer}
-button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-.q{border-bottom:1px solid var(--line);padding:.8rem 0}.q p{margin:.2rem 0 .5rem}.q div{display:flex;flex-wrap:wrap;gap:.3rem}
-.q button{font-size:.85rem}label{display:block;margin:.5rem 0}select{display:block;width:100%}
-.r{margin:.8rem 0}.bar{height:.6rem;background:var(--line)}.bar i{display:block;height:100%;background:var(--acc)}
-.r.sit i{background:var(--alt)}small{color:var(--soft)}input[type=range]{width:100%}
-</style></head><body>
+:root{--bg:#f3f6f4;--ink:#14283b;--soft:#566879;--line:#c5d1cc;--acc:#1f5fa8;--alt:#b4532a;--card:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101c26;--ink:#e6eef2;--soft:#9fb0bd;--line:#304353;--acc:#7db4f0;--alt:#e99a72;--card:#172633}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:52rem;padding:1.2rem;background:var(--bg);color:var(--ink);font:1rem/1.55 Georgia,serif}
+h1{font-size:2rem;line-height:1.15;margin-bottom:.5rem}
+h2{margin-top:2.2rem;border-bottom:3px solid var(--ink);padding-bottom:.25rem}
+h3{margin-bottom:.4rem}
+p{margin:.65rem 0}
+a{color:var(--acc);overflow-wrap:anywhere}
+button,.btn{font:inherit;padding:.48rem .7rem;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:white}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--alt);outline-offset:2px}
+.q{border-bottom:1px solid var(--line);padding:.9rem 0}
+.q p{margin:.2rem 0 .65rem;font-weight:600}
+.q .answers{display:flex;flex-wrap:wrap;gap:.35rem}
+.q button{font-size:.86rem}
+.meta,.muted,small{color:var(--soft)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;margin:1rem 0}
+.status{padding:.8rem 1rem;border-left:4px solid var(--acc);background:var(--card)}
+.status.error{border-color:var(--alt)}
+.toolbar{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.candidate{padding:.9rem 0;border-bottom:1px solid var(--line)}
+.bar{height:.65rem;background:var(--line);border-radius:8px;overflow:hidden;margin:.35rem 0}
+.bar i{display:block;height:100%;background:var(--acc)}
+.scoreline{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+.details{margin:.65rem 0;padding:.75rem;border-left:3px solid var(--line);background:var(--bg)}
+.details summary{cursor:pointer;font-weight:600}
+.quote{margin:.45rem 0;padding-left:.8rem;border-left:2px solid var(--alt)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:.05rem .5rem;font: .8rem Arial,sans-serif;color:var(--soft)}
+footer{margin:3rem 0 1rem;border-top:1px solid var(--line);padding-top:1rem}
+input[type=file]{max-width:100%}
+[hidden]{display:none!important}
+@media(max-width:520px){body{padding:.85rem}h1{font-size:1.7rem}.q button{font-size:.8rem;padding:.4rem .5rem}}
+</style>
+</head>
+<body>
 <h1>Qui me ressemble en 2027 ?</h1>
-<p id="demo"></p>
-<p>Vos réponses restent sur votre appareil. Rien n’est envoyé.</p>
-<button id="mode" aria-pressed="false">Version express (20 affirmations)</button>
+<p>Un questionnaire pour comparer vos convictions aux positions publiques des candidats. Chaque position utilisée dans le calcul renvoie à une source vérifiable.</p>
+<div id="status" class="status" role="status" aria-live="polite">Chargement des positions sourcées…</div>
+<p class="meta">Vos réponses restent dans votre navigateur. Elles ne sont pas envoyées au serveur.</p>
+
+<div id="app" hidden>
+<div class="toolbar">
+  <button id="mode" aria-pressed="false">Passer à la version express (10 questions)</button>
+  <button id="reset">Effacer mes réponses</button>
+</div>
+<div id="candidate-note" class="panel"></div>
 <div id="quiz"></div>
-<h2>Votre situation (facultatif)</h2><div id="profil"></div>
-<h2>Vos classements</h2>
-<label>Poids des convictions : <b id="pv">70</b> %<input type="range" id="poids" min="0" max="100" step="10" value="70"></label>
-<div id="res"></div>
-<p><button id="export">Télécharger mes réponses</button></p>
-<h2>Compiler plusieurs réponses</h2>
-<p>Réunissez les fichiers que des participants ont accepté de vous transmettre. Un groupe de moins de 5 personnes n’est pas détaillé.</p>
-<input type="file" id="files" accept=".json" multiple><div id="comp"></div>
+
+<h2>Vos résultats</h2>
+<p class="muted">Le score mesure uniquement la proximité entre vos réponses et les positions documentées. Il ne constitue ni une recommandation de vote ni une évaluation de la faisabilité des propositions.</p>
+<div id="results"></div>
+
+<h2>Exporter ou compiler des réponses</h2>
+<p>Vous pouvez télécharger vos réponses, puis importer plusieurs fichiers pour calculer une tendance collective. Les résultats détaillés du groupe ne s'affichent qu'à partir de cinq réponses.</p>
+<div class="toolbar">
+  <button id="export">Télécharger mes réponses (.json)</button>
+  <label class="btn">Importer des réponses <input id="files" type="file" accept=".json,application/json" multiple></label>
+</div>
+<div id="group-results"></div>
+</div>
+
+<footer>
+<h2>Sources et méthode</h2>
+<p>Positions publiques des candidats : <a href="https://avote2027.fr/donnees/positions.csv" target="_blank" rel="noopener">fichier CSV des positions sourcées</a>, produit par <a href="https://avote2027.fr/" target="_blank" rel="noopener">A voté !</a>, sous Licence Ouverte 2.0. Les positions absentes du fichier sont considérées comme inconnues : elles ne sont jamais interprétées comme neutres.</p>
+<p>Sélection des dix personnalités : moyenne des intentions de vote sur 45 jours, publiée par <a href="https://www.data.gouv.fr/datasets/sondages-presidentielle-2027-moyenne-des-intentions-de-vote-au-premier-tour-et-duels-du-second-tour" target="_blank" rel="noopener">le jeu de données de sondages référencé sur data.gouv.fr</a>. Période de référence : 27 octobre au 11 décembre 2026. Un sondage n'est pas une prévision et la sélection pourra être actualisée.</p>
+<p>Les positions proviennent de programmes, déclarations, entretiens, communiqués ou votes. Leur interprétation et leur date doivent être consultées dans le détail de chaque source.</p>
+</footer>
+
 <script src="data.js"></script>
 <script>
-const $=s=>document.querySelector(s), moy=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-let express=false, me={rep:{},x2:{},profil:{}};
-const pos=(c,i)=>{const v=c.pos[i];return v>="0"&&v<="4"?v-2:null};
-const LAB=[[-2,"Pas du tout"],[-1,"Plutôt pas"],[0,"Neutre"],[1,"Plutôt d’accord"],[2,"Tout à fait"],[null,"Sans avis"]];
-function quiz(){
- $("#quiz").innerHTML=Object.entries(THEMES).map(([t,n])=>"<h2>"+n+"</h2>"+Q.map((q,i)=>q.t!==t||(express&&!q.x)?"":
-  `<div class="q" data-i="${i}"><p>${q.q}</p><div>${LAB.map(([v,l])=>`<button data-v="${v}" aria-pressed="${i in me.rep&&me.rep[i]===v}">${l}</button>`).join("")}<button data-x2 aria-pressed="${!!me.x2[i]}">Compte double</button></div></div>`).join("")).join("");
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var state={answers:{},express:false,questions:[],rows:[],byCandidate:{},byQuestion:{}};
+var labels=[[-2,"Pas du tout d’accord"],[-1,"Plutôt pas d’accord"],[0,"Neutre"],[1,"Plutôt d’accord"],[2,"Tout à fait d’accord"],[null,"Sans avis"]];
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function parseCSV(text){
+ var rows=[],row=[],field="",quoted=false;
+ for(var i=0;i<text.length;i++){
+  var c=text[i],n=text[i+1];
+  if(quoted){if(c==='"'&&n==='"'){field+='"';i++;}else if(c==='"'){quoted=false;}else{field+=c;}}
+  else if(c==='"'){quoted=true;}
+  else if(c===","){row.push(field);field="";}
+  else if(c==="\n"){row.push(field);rows.push(row);row=[];field="";}
+  else if(c!=="\r"){field+=c;}
+ }
+ if(field.length||row.length){row.push(field);rows.push(row);}
+ if(!rows.length)return [];
+ var head=rows.shift().map(function(x){return x.trim().replace(/^\uFEFF/,"");});
+ return rows.filter(function(r){return r.some(function(v){return v!=="";});}).map(function(r){var o={};head.forEach(function(k,i){o[k]=(r[i]||"").trim();});return o;});
 }
-function score(a,c,theme){
- let s=0,w=0,n=0;
- Q.forEach((q,i)=>{const u=a.rep[i],p=pos(c,i);if(u==null||p==null||(theme&&q.t!==theme))return;const k=a.x2[i]?2:1;s+=k*(1-Math.abs(u-p)/4);w+=k;n++});
- return{v:w?100*s/w:null,n};
+function normalizeTheme(t){return String(t||"Autres").replace(/\s*&\s*/g," et ");}
+function buildData(rows){
+ var allowed={};CONFIG.candidates.forEach(function(c){allowed[c.id]=c;});
+ var qmap={},pmap={},kept=[];
+ rows.forEach(function(r){
+  if(!allowed[r.candidat_id])return;
+  var qid=r.affirmation_id;
+  if(!qid||!r.affirmation)return;
+  if(!qmap[qid])qmap[qid]={id:qid,theme:normalizeTheme(r.theme),text:r.affirmation};
+  var val=r.position_code===""?null:Number(r.position_code);
+  if(val!==null&&(!Number.isFinite(val)||val < -2||val > 2))val=null;
+  var item={value:val,summary:r.resume||"",quote:r.citation||"",url:r.source_url||"",date:r.date_source||"",label:r.position||""};
+  if(!pmap[r.candidat_id])pmap[r.candidat_id]={};
+  pmap[r.candidat_id][qid]=item;
+  kept.push(r);
+ });
+ state.questions=Object.keys(qmap).sort(function(a,b){return Number(a.replace(/\D/g,""))-Number(b.replace(/\D/g,""));}).map(function(k){return qmap[k];});
+ state.byCandidate=pmap;
+ state.byQuestion={};
+ state.questions.forEach(function(q){state.byQuestion[q.id]={};CONFIG.candidates.forEach(function(c){var p=(pmap[c.id]||{})[q.id];if(p&&p.value!==null)state.byQuestion[q.id][c.id]=p.value;});});
+ state.rows=kept;
 }
-function interet(a,c){
- const l=MESURES.filter(m=>m[1](a.profil)).map(m=>({nom:m[3],e:pos(c,m[0]-1)===null?null:m[2]*pos(c,m[0]-1)/2})).filter(m=>m.e!==null);
- return{v:l.length>=3?50+50*moy(l.map(m=>m.e)):null,l};
+function coverage(c,ids){
+ var known=0;ids.forEach(function(id){var p=(state.byCandidate[c.id]||{})[id];if(p&&p.value!==null)known++;});
+ return {known:known,total:ids.length,rate:ids.length?known/ids.length:0};
 }
-const ligne=(nom,v,det,cls="")=>`<div class="r ${cls}"><b>${nom}</b> ${v==null?"non calculé":Math.round(v)+" %"}<div class="bar"><i style="width:${v||0}%"></i></div><small>${det||""}</small></div>`;
-const tri=l=>l.sort((a,b)=>(b.v??-1)-(a.v??-1));
-function results(){
- const w=$("#poids").value/100;$("#pv").textContent=$("#poids").value;
- const L=CANDIDATS.map(c=>({c,conv:score(me,c),int:interet(me,c)}));
- const bloc=(titre,f,cls)=>"<h3>"+titre+"</h3>"+tri(L.map(f)).map(r=>ligne(r.nom,r.v,r.det,cls)).join("");
- $("#res").innerHTML=
-  bloc("Global",r=>({nom:r.c.nom,v:r.conv.v==null?null:r.int.v==null?r.conv.v:w*r.conv.v+(1-w)*r.int.v,det:r.int.v==null?"Convictions seules":""}))+
-  bloc("Selon vos idées",r=>({nom:r.c.nom,v:r.conv.v,det:r.conv.n+" affirmations comparées. "+Object.entries(THEMES).map(([t,n])=>{const s=score(me,r.c,t);return s.v==null?"":n+" "+Math.round(s.v)+" %"}).filter(Boolean).join(", ")}))+
-  bloc("Selon votre situation",r=>({nom:r.c.nom,v:r.int.v,det:r.int.l.map(m=>m.nom+" : "+(m.e>0?"favorable":m.e<0?"défavorable":"neutre")).join(", ")}),"sit")+
-  "<p><small>Le score de situation demande au moins trois mesures qui vous concernent. Il ignore les effets indirects.</small></p>";
+function questionDiscrimination(q){
+ var vals=CONFIG.candidates.map(function(c){var p=(state.byCandidate[c.id]||{})[q.id];return p&&p.value!==null?p.value:null;}).filter(function(v){return v!==null;});
+ if(vals.length<2)return 0;
+ var mean=vals.reduce(function(a,b){return a+b;},0)/vals.length;
+ var variance=vals.reduce(function(a,b){return a+Math.pow(b-mean,2);},0)/vals.length;
+ return variance*(vals.length/CONFIG.candidates.length);
 }
-document.addEventListener("click",e=>{
- const b=e.target.closest(".q button");if(!b)return;const i=b.parentNode.parentNode.dataset.i;
- if("x2" in b.dataset){me.x2[i]=!me.x2[i];b.setAttribute("aria-pressed",me.x2[i])}
- else{me.rep[i]=b.dataset.v==="null"?null:+b.dataset.v;b.parentNode.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b))}
- results();
+function expressQuestions(){
+ var chosen=[],themes={};
+ var ranked=state.questions.map(function(q){return {q:q,score:questionDiscrimination(q)};}).sort(function(a,b){return b.score-a.score;});
+ var allThemes=[];
+ state.questions.forEach(function(q){if(allThemes.indexOf(q.theme)===-1)allThemes.push(q.theme);});
+ allThemes.forEach(function(t){
+  var best=ranked.find(function(x){return x.q.theme===t;});
+  if(best&&!chosen.some(function(q){return q.id===best.q.id;})){chosen.push(best.q);themes[t]=true;}
+ });
+ ranked.forEach(function(x){if(chosen.length<CONFIG.expressCount&&!chosen.some(function(q){return q.id===x.q.id;}))chosen.push(x.q);});
+ return chosen.slice(0,CONFIG.expressCount);
+}
+function activeQuestions(){return state.express?expressQuestions():state.questions;}
+function scoreCandidate(c,ids,answers){
+ var points=[],known=0;
+ ids.forEach(function(id){
+  if(!Object.prototype.hasOwnProperty.call(answers,id)||answers[id]===null)return;
+  var p=(state.byCandidate[c.id]||{})[id];
+  if(!p||p.value===null)return;
+  known++;
+  points.push(100-25*Math.abs(Number(answers[id])-p.value));
+ });
+ var cov=coverage(c,ids.filter(function(id){return Object.prototype.hasOwnProperty.call(answers,id)&&answers[id]!==null;}));
+ return {score:points.length?points.reduce(function(a,b){return a+b;},0)/points.length:null,known:known,coverage:cov.rate,answered:cov.total};
+}
+function renderQuiz(){
+ var qs=activeQuestions(),html="",last="";
+ qs.forEach(function(q){
+  if(q.theme!==last){html+="<h2>"+esc(q.theme)+"</h2>";last=q.theme;}
+  html+='<section class="q" data-q="'+esc(q.id)+'"><p>'+esc(q.text)+'</p><div class="answers">';
+  labels.forEach(function(l){var selected=Object.prototype.hasOwnProperty.call(state.answers,q.id)&&state.answers[q.id]===l[0];html+='<button type="button" data-answer="'+(l[0]===null?"null":l[0])+'" aria-pressed="'+(selected?"true":"false")+'">'+esc(l[1])+'</button>';});
+  html+='</div></section>';
+ });
+ $("#quiz").innerHTML=html;
+ $("#mode").textContent=state.express?"Passer à la version complète ("+state.questions.length+" questions)":"Passer à la version express ("+CONFIG.expressCount+" questions)";
+ $("#mode").setAttribute("aria-pressed",state.express?"true":"false");
+}
+function sourceLink(p){
+ if(!p.url)return "";
+ return '<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Consulter la source</a>';
+}
+function renderResults(){
+ var ids=state.questions.map(function(q){return q.id;}).filter(function(id){return Object.prototype.hasOwnProperty.call(state.answers,id)&&state.answers[id]!==null;});
+ var out="",ranked=CONFIG.candidates.map(function(c){var s=scoreCandidate(c,state.questions.map(function(q){return q.id;}),state.answers);return {candidate:c,result:s};});
+ ranked.sort(function(a,b){return (b.result.score===null?-1:b.result.score)-(a.result.score===null?-1:a.result.score);});
+ var answered=ids.length;
+ out+='<p><b>'+answered+'</b> réponse(s) exploitable(s) sur '+(state.express?CONFIG.expressCount:state.questions.length)+' affichée(s). Les réponses « Sans avis » ne sont pas intégrées au score.</p>';
+ if(!answered){out+='<p>Répondez à quelques affirmations pour afficher le classement.</p>';}
+ ranked.forEach(function(x){
+  var c=x.candidate,s=x.result,eligible=s.score!==null&&s.coverage>=CONFIG.minCoverage;
+  var pct=s.score===null?null:Math.round(s.score);
+  out+='<article class="candidate"><div class="scoreline"><div><b>'+c.rank+'. '+esc(c.name)+'</b><br><small>'+esc(c.party)+'</small></div><div><b>'+(eligible?pct+" %":s.score===null?"Non calculé":"Couverture insuffisante")+'</b></div></div>';
+  if(s.score!==null){out+='<div class="bar"><i style="width:'+(eligible?pct:0)+'%"></i></div>';}
+  out+='<small>'+s.known+' position(s) documentée(s) sur '+s.answered+' réponse(s) exprimée(s) ('+Math.round(s.coverage*100)+' % de couverture).';
+  if(!eligible&&s.score!==null)out+=' Le candidat est affiché hors classement car moins de 60 % des réponses exprimées sont documentées.';
+  out+='</small>';
+  var details=[];
+  ids.forEach(function(id){
+   var p=(state.byCandidate[c.id]||{})[id];
+   if(p&&p.value!==null){var q=state.questions.find(function(z){return z.id===id;});details.push({q:q,p:p});}
+  });
+  out+='<details class="details"><summary>Voir les positions et les sources ('+details.length+')</summary>';
+  details.forEach(function(d){
+   out+='<p><b>'+esc(d.q.text)+'</b><br><span class="pill">Position : '+esc(d.p.label||d.p.value)+'</span>';
+   if(d.p.summary)out+='<br>'+esc(d.p.summary);
+   if(d.p.quote)out+='<blockquote class="quote">'+esc(d.p.quote)+'</blockquote>';
+   if(d.p.date)out+='<small>Source datée : '+esc(d.p.date)+'. </small>';
+   out+=' '+sourceLink(d.p)+'</p>';
+  });
+  if(!details.length)out+='<p>Aucune position documentée sur les affirmations auxquelles vous avez répondu.</p>';
+  out+='</details></article>';
+ });
+ out+='<h3>Votre proximité par thème</h3>';
+ var themes=[];state.questions.forEach(function(q){if(themes.indexOf(q.theme)===-1)themes.push(q.theme);});
+ themes.forEach(function(t){
+  var qids=state.questions.filter(function(q){return q.theme===t&&Object.prototype.hasOwnProperty.call(state.answers,q.id)&&state.answers[q.id]!==null;}).map(function(q){return q.id;});
+  if(qids.length<3)return;
+  var best=CONFIG.candidates.map(function(c){return {c:c,s:scoreCandidate(c,qids,state.answers)};}).filter(function(x){return x.s.score!==null&&x.s.coverage>=CONFIG.minCoverage;}).sort(function(a,b){return b.s.score-a.s.score;})[0];
+  out+='<p><b>'+esc(t)+'</b> — '+(best?esc(best.c.name)+' ('+Math.round(best.s.score)+' %, '+best.s.known+'/'+best.s.answered+' positions documentées)':'Pas assez de positions documentées pour établir un classement.')+'</p>';
+ });
+ $("#results").innerHTML=out;
+}
+function save(){try{localStorage.setItem("quiz-presidentielles-2027",JSON.stringify(state.answers));}catch(e){}}
+function loadSaved(){try{var v=JSON.parse(localStorage.getItem("quiz-presidentielles-2027")||"{}");if(v&&typeof v==="object")state.answers=v;}catch(e){}}
+function renderCandidateNote(){
+ $("#candidate-note").innerHTML="<b>Les dix personnalités retenues</b><p>"+CONFIG.candidates.map(function(c){return c.rank+". "+esc(c.name)+" ("+String(c.poll).replace(".",",")+" %)";}).join(" · ")+"</p><small>Classement indicatif d'après la moyenne des sondages du 27/10 au 11/12/2026. Il s'agit d'une photographie datée, pas d'une liste de candidatures officielles.</small>";
+}
+function exportAnswers(){
+ var blob=new Blob([JSON.stringify({version:2,answers:state.answers,source:"Quizz-Presidentielles"},null,2)],{type:"application/json"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mes-reponses-presidentielles-2027.json";a.click();URL.revokeObjectURL(a.href);
+}
+function compileFiles(files){
+ Promise.all(Array.from(files).map(function(f){return f.text().then(function(t){return JSON.parse(t);}).catch(function(){return null;});})).then(function(items){
+  var answers=items.filter(function(x){return x&&x.answers&&typeof x.answers==="object";});
+  var html="<p>"+answers.length+" fichier(s) de réponses valides.</p>";
+  if(answers.length<5){html+="<p>Il faut au moins cinq réponses valides pour afficher une tendance collective.</p>";$("#group-results").innerHTML=html;return;}
+  var mean={};state.questions.forEach(function(q){
+   var vals=answers.map(function(a){return a.answers[q.id];}).filter(function(v){return v!==null&&v!==undefined&&Number.isFinite(Number(v));}).map(Number);
+   if(vals.length)mean[q.id]=vals.reduce(function(a,b){return a+b;},0)/vals.length;
+  });
+  var group=CONFIG.candidates.map(function(c){
+   var points=[];Object.keys(mean).forEach(function(id){var p=(state.byCandidate[c.id]||{})[id];if(p&&p.value!==null)points.push(100-25*Math.abs(mean[id]-p.value));});
+   return {c:c,score:points.length?points.reduce(function(a,b){return a+b;},0)/points.length:null,n:points.length};
+  }).filter(function(x){return x.score!==null;}).sort(function(a,b){return b.score-a.score;});
+  html+="<h3>Proximité moyenne du groupe</h3>";
+  group.forEach(function(x){html+='<p><b>'+esc(x.c.name)+'</b> — '+Math.round(x.score)+' % <small>('+x.n+' positions comparées)</small></p>';});
+  $("#group-results").innerHTML=html;
+ });
+}
+function fail(message){
+ $("#status").className="status error";
+ $("#status").innerHTML="<b>Les données n'ont pas pu être chargées.</b><p>"+esc(message)+"</p><p>Le questionnaire ne présente volontairement aucun classement fictif. Vérifiez votre connexion ou ouvrez le <a href='"+esc(CONFIG.sourceUrl)+"' target='_blank' rel='noopener'>fichier CSV des positions sourcées</a>.</p>";
+}
+function init(){
+ loadSaved();
+ fetch(CONFIG.sourceUrl,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("Réponse HTTP "+r.status);return r.text();}).then(function(csv){
+  var rows=parseCSV(csv);if(!rows.length||!rows[0].candidat_id)throw new Error("Le fichier reçu n'a pas le format CSV attendu.");
+  buildData(rows);
+  var present=CONFIG.candidates.filter(function(c){return state.byCandidate[c.id]&&Object.keys(state.byCandidate[c.id]).length>0;});
+  if(present.length<8)throw new Error("La source ne contient que "+present.length+" des dix candidats retenus. Aucun classement partiel n'est affiché.");
+  $("#status").innerHTML="<b>Données chargées.</b> "+state.rows.length+" positions sourcées pour les dix personnalités retenues. Source actualisée au "+esc(CONFIG.sourceDate)+".";
+  $("#app").hidden=false;
+  renderCandidateNote();renderQuiz();renderResults();
+ }).catch(function(e){fail(e&&e.message?e.message:"Erreur de chargement ou restriction d'accès aux données.");});
+}
+$("#quiz").addEventListener("click",function(e){
+ var b=e.target.closest("button[data-answer]");if(!b)return;
+ var q=b.closest(".q"),id=q.getAttribute("data-q"),v=b.getAttribute("data-answer")==="null"?null:Number(b.getAttribute("data-answer"));
+ state.answers[id]=v;
+ q.querySelectorAll("button[data-answer]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+ save();renderResults();
 });
-$("#mode").onclick=e=>{express=!express;e.target.setAttribute("aria-pressed",express);quiz()};
-$("#poids").oninput=results;
-$("#profil").innerHTML=PROFIL.map(([k,n,o])=>`<label>${n}<select data-k="${k}"><option value="">Ne pas répondre</option>${o.map(x=>`<option>${x}</option>`).join("")}</select></label>`).join("");
-$("#profil").onchange=e=>{me.profil[e.target.dataset.k]=e.target.value;results()};
-$("#export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(me)],{type:"application/json"}));a.download="reponses.json";a.click()};
-$("#files").onchange=async e=>{
- const all=[];let bad=0;
- for(const f of e.target.files)try{const d=JSON.parse(await f.text());if(!d.rep||!d.profil)throw 0;all.push({rep:d.rep,x2:d.x2||{},profil:d.profil})}catch{bad++}
- const rang=g=>tri(CANDIDATS.map(c=>({nom:c.nom,v:moy(g.map(a=>score(a,c).v).filter(v=>v!=null))}))).map(r=>ligne(r.nom,r.v)).join("");
- let h=`<p>${all.length} réponses lues${bad?", "+bad+" fichiers illisibles":""}.</p>`;
- if(all.length>=5){h+="<h3>Proximité moyenne, tout le groupe</h3>"+rang(all);
-  for(const[k,n,o]of PROFIL)for(const v of o){const g=all.filter(a=>a.profil[k]===v);if(g.length>=5)h+=`<h3>${n} : ${v} (${g.length})</h3>`+rang(g)}
- }else h+="<p>Ajoutez au moins 5 réponses pour voir les tendances.</p>";
- $("#comp").innerHTML=h;
-};
-if(DEMO)$("#demo").innerHTML="<b>Démonstration : les candidats et leurs positions sont inventés.</b>";
-quiz();results();
-</script></body></html>
+$("#mode").addEventListener("click",function(){state.express=!state.express;renderQuiz();renderResults();});
+$("#reset").addEventListener("click",function(){if(!confirm("Effacer toutes vos réponses ?"))return;state.answers={};save();renderQuiz();renderResults();});
+$("#export").addEventListener("click",exportAnswers);
+$("#files").addEventListener("change",function(e){compileFiles(e.target.files);});
+init();
+})();
+</script>
+</body>
+</html>
