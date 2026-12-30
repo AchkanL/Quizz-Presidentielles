@@ -1,0 +1,83 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qui me ressemble en 2027 ?</title>
+<style>
+:root{--bg:#f3f6f4;--ink:#14283b;--soft:#566879;--line:#c5d1cc;--acc:#1f5fa8;--alt:#b4532a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101c26;--ink:#e6eef2;--soft:#9fb0bd;--line:#304353;--acc:#7db4f0;--alt:#e99a72}}
+body{margin:0 auto;max-width:42rem;padding:1.2rem;background:var(--bg);color:var(--ink);font:1rem/1.55 Georgia,serif}
+h1{font-size:2rem;line-height:1.15}h2{margin-top:2.5rem;border-bottom:3px solid var(--ink)}
+button,select,.btn{font:inherit;padding:.45rem .7rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.q{border-bottom:1px solid var(--line);padding:.8rem 0}.q p{margin:.2rem 0 .5rem}.q div{display:flex;flex-wrap:wrap;gap:.3rem}
+.q button{font-size:.85rem}label{display:block;margin:.5rem 0}select{display:block;width:100%}
+.r{margin:.8rem 0}.bar{height:.6rem;background:var(--line)}.bar i{display:block;height:100%;background:var(--acc)}
+.r.sit i{background:var(--alt)}small{color:var(--soft)}input[type=range]{width:100%}
+</style></head><body>
+<h1>Qui me ressemble en 2027 ?</h1>
+<p id="demo"></p>
+<p>Vos réponses restent sur votre appareil. Rien n’est envoyé.</p>
+<button id="mode" aria-pressed="false">Version express (20 affirmations)</button>
+<div id="quiz"></div>
+<h2>Votre situation (facultatif)</h2><div id="profil"></div>
+<h2>Vos classements</h2>
+<label>Poids des convictions : <b id="pv">70</b> %<input type="range" id="poids" min="0" max="100" step="10" value="70"></label>
+<div id="res"></div>
+<p><button id="export">Télécharger mes réponses</button></p>
+<h2>Compiler plusieurs réponses</h2>
+<p>Réunissez les fichiers que des participants ont accepté de vous transmettre. Un groupe de moins de 5 personnes n’est pas détaillé.</p>
+<input type="file" id="files" accept=".json" multiple><div id="comp"></div>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s), moy=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+let express=false, me={rep:{},x2:{},profil:{}};
+const pos=(c,i)=>{const v=c.pos[i];return v>="0"&&v<="4"?v-2:null};
+const LAB=[[-2,"Pas du tout"],[-1,"Plutôt pas"],[0,"Neutre"],[1,"Plutôt d’accord"],[2,"Tout à fait"],[null,"Sans avis"]];
+function quiz(){
+ $("#quiz").innerHTML=Object.entries(THEMES).map(([t,n])=>"<h2>"+n+"</h2>"+Q.map((q,i)=>q.t!==t||(express&&!q.x)?"":
+  `<div class="q" data-i="${i}"><p>${q.q}</p><div>${LAB.map(([v,l])=>`<button data-v="${v}" aria-pressed="${i in me.rep&&me.rep[i]===v}">${l}</button>`).join("")}<button data-x2 aria-pressed="${!!me.x2[i]}">Compte double</button></div></div>`).join("")).join("");
+}
+function score(a,c,theme){
+ let s=0,w=0,n=0;
+ Q.forEach((q,i)=>{const u=a.rep[i],p=pos(c,i);if(u==null||p==null||(theme&&q.t!==theme))return;const k=a.x2[i]?2:1;s+=k*(1-Math.abs(u-p)/4);w+=k;n++});
+ return{v:w?100*s/w:null,n};
+}
+function interet(a,c){
+ const l=MESURES.filter(m=>m[1](a.profil)).map(m=>({nom:m[3],e:pos(c,m[0]-1)===null?null:m[2]*pos(c,m[0]-1)/2})).filter(m=>m.e!==null);
+ return{v:l.length>=3?50+50*moy(l.map(m=>m.e)):null,l};
+}
+const ligne=(nom,v,det,cls="")=>`<div class="r ${cls}"><b>${nom}</b> ${v==null?"non calculé":Math.round(v)+" %"}<div class="bar"><i style="width:${v||0}%"></i></div><small>${det||""}</small></div>`;
+const tri=l=>l.sort((a,b)=>(b.v??-1)-(a.v??-1));
+function results(){
+ const w=$("#poids").value/100;$("#pv").textContent=$("#poids").value;
+ const L=CANDIDATS.map(c=>({c,conv:score(me,c),int:interet(me,c)}));
+ const bloc=(titre,f,cls)=>"<h3>"+titre+"</h3>"+tri(L.map(f)).map(r=>ligne(r.nom,r.v,r.det,cls)).join("");
+ $("#res").innerHTML=
+  bloc("Global",r=>({nom:r.c.nom,v:r.conv.v==null?null:r.int.v==null?r.conv.v:w*r.conv.v+(1-w)*r.int.v,det:r.int.v==null?"Convictions seules":""}))+
+  bloc("Selon vos idées",r=>({nom:r.c.nom,v:r.conv.v,det:r.conv.n+" affirmations comparées. "+Object.entries(THEMES).map(([t,n])=>{const s=score(me,r.c,t);return s.v==null?"":n+" "+Math.round(s.v)+" %"}).filter(Boolean).join(", ")}))+
+  bloc("Selon votre situation",r=>({nom:r.c.nom,v:r.int.v,det:r.int.l.map(m=>m.nom+" : "+(m.e>0?"favorable":m.e<0?"défavorable":"neutre")).join(", ")}),"sit")+
+  "<p><small>Le score de situation demande au moins trois mesures qui vous concernent. Il ignore les effets indirects.</small></p>";
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest(".q button");if(!b)return;const i=b.parentNode.parentNode.dataset.i;
+ if("x2" in b.dataset){me.x2[i]=!me.x2[i];b.setAttribute("aria-pressed",me.x2[i])}
+ else{me.rep[i]=b.dataset.v==="null"?null:+b.dataset.v;b.parentNode.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b))}
+ results();
+});
+$("#mode").onclick=e=>{express=!express;e.target.setAttribute("aria-pressed",express);quiz()};
+$("#poids").oninput=results;
+$("#profil").innerHTML=PROFIL.map(([k,n,o])=>`<label>${n}<select data-k="${k}"><option value="">Ne pas répondre</option>${o.map(x=>`<option>${x}</option>`).join("")}</select></label>`).join("");
+$("#profil").onchange=e=>{me.profil[e.target.dataset.k]=e.target.value;results()};
+$("#export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(me)],{type:"application/json"}));a.download="reponses.json";a.click()};
+$("#files").onchange=async e=>{
+ const all=[];let bad=0;
+ for(const f of e.target.files)try{const d=JSON.parse(await f.text());if(!d.rep||!d.profil)throw 0;all.push({rep:d.rep,x2:d.x2||{},profil:d.profil})}catch{bad++}
+ const rang=g=>tri(CANDIDATS.map(c=>({nom:c.nom,v:moy(g.map(a=>score(a,c).v).filter(v=>v!=null))}))).map(r=>ligne(r.nom,r.v)).join("");
+ let h=`<p>${all.length} réponses lues${bad?", "+bad+" fichiers illisibles":""}.</p>`;
+ if(all.length>=5){h+="<h3>Proximité moyenne, tout le groupe</h3>"+rang(all);
+  for(const[k,n,o]of PROFIL)for(const v of o){const g=all.filter(a=>a.profil[k]===v);if(g.length>=5)h+=`<h3>${n} : ${v} (${g.length})</h3>`+rang(g)}
+ }else h+="<p>Ajoutez au moins 5 réponses pour voir les tendances.</p>";
+ $("#comp").innerHTML=h;
+};
+if(DEMO)$("#demo").innerHTML="<b>Démonstration : les candidats et leurs positions sont inventés.</b>";
+quiz();results();
+</script></body></html>
