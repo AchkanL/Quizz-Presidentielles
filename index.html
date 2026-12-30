@@ -71,7 +71,7 @@ input[type=file]{max-width:100%}
 <footer>
 <h2>Sources et méthode</h2>
 <p>Positions publiques des candidats : <a href="https://avote2027.fr/donnees/positions.csv" target="_blank" rel="noopener">fichier CSV des positions sourcées</a>, produit par <a href="https://avote2027.fr/" target="_blank" rel="noopener">A voté !</a>, sous Licence Ouverte 2.0. Les positions absentes du fichier sont considérées comme inconnues : elles ne sont jamais interprétées comme neutres.</p>
-<p>Sélection des dix personnalités : moyenne des intentions de vote sur 45 jours, publiée par <a href="https://www.data.gouv.fr/datasets/sondages-presidentielle-2027-moyenne-des-intentions-de-vote-au-premier-tour-et-duels-du-second-tour" target="_blank" rel="noopener">le jeu de données de sondages référencé sur data.gouv.fr</a>. Période de référence : 27 octobre au 11 décembre 2026. Un sondage n'est pas une prévision et la sélection pourra être actualisée.</p>
+<p>Sélection des dix personnalités : moyenne des intentions de vote sur 45 jours, publiée par <a href="https://www.data.gouv.fr/datasets/sondages-presidentielle-2027-moyenne-des-intentions-de-vote-au-premier-tour-et-duels-du-second-tour" target="_blank" rel="noopener">le jeu de données de sondages référencé sur data.gouv.fr</a>. Période de référence : photographie du 30 décembre 2026. Un sondage n'est pas une prévision et la sélection pourra être actualisée.</p>
 <p>Les positions proviennent de programmes, déclarations, entretiens, communiqués ou votes. Leur interprétation et leur date doivent être consultées dans le détail de chaque source.</p>
 </footer>
 
@@ -101,17 +101,20 @@ function parseCSV(text){
 function normalizeTheme(t){return String(t||"Autres").replace(/\s*&\s*/g," et ");}
 function buildData(rows){
  var allowed={};CONFIG.candidates.forEach(function(c){allowed[c.id]=c;});
+ function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+ var byName={};CONFIG.candidates.forEach(function(c){byName[norm(c.name)]=c;});
  var qmap={},pmap={},kept=[];
  rows.forEach(function(r){
-  if(!allowed[r.candidat_id])return;
+  var candidate=byName[norm(r.candidat)]||allowed[r.candidat_id];
+  if(!candidate)return;
   var qid=r.affirmation_id;
   if(!qid||!r.affirmation)return;
   if(!qmap[qid])qmap[qid]={id:qid,theme:normalizeTheme(r.theme),text:r.affirmation};
   var val=r.position_code===""?null:Number(r.position_code);
   if(val!==null&&(!Number.isFinite(val)||val < -2||val > 2))val=null;
   var item={value:val,summary:r.resume||"",quote:r.citation||"",url:r.source_url||"",date:r.date_source||"",label:r.position||""};
-  if(!pmap[r.candidat_id])pmap[r.candidat_id]={};
-  pmap[r.candidat_id][qid]=item;
+  if(!pmap[candidate.id])pmap[candidate.id]={};
+  pmap[candidate.id][qid]=item;
   kept.push(r);
  });
  state.questions=Object.keys(qmap).sort(function(a,b){return Number(a.replace(/\D/g,""))-Number(b.replace(/\D/g,""));}).map(function(k){return qmap[k];});
@@ -173,8 +176,9 @@ function sourceLink(p){
  return '<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Consulter la source</a>';
 }
 function renderResults(){
- var ids=state.questions.map(function(q){return q.id;}).filter(function(id){return Object.prototype.hasOwnProperty.call(state.answers,id)&&state.answers[id]!==null;});
- var out="",ranked=CONFIG.candidates.map(function(c){var s=scoreCandidate(c,state.questions.map(function(q){return q.id;}),state.answers);return {candidate:c,result:s};});
+ var activeIds=activeQuestions().map(function(q){return q.id;});
+ var ids=activeIds.filter(function(id){return Object.prototype.hasOwnProperty.call(state.answers,id)&&state.answers[id]!==null;});
+ var out="",ranked=CONFIG.candidates.map(function(c){var s=scoreCandidate(c,activeIds,state.answers);return {candidate:c,result:s};});
  ranked.sort(function(a,b){return (b.result.score===null?-1:b.result.score)-(a.result.score===null?-1:a.result.score);});
  var answered=ids.length;
  out+='<p><b>'+answered+'</b> réponse(s) exploitable(s) sur '+(state.express?CONFIG.expressCount:state.questions.length)+' affichée(s). Les réponses « Sans avis » ne sont pas intégrées au score.</p>';
@@ -206,7 +210,7 @@ function renderResults(){
  out+='<h3>Votre proximité par thème</h3>';
  var themes=[];state.questions.forEach(function(q){if(themes.indexOf(q.theme)===-1)themes.push(q.theme);});
  themes.forEach(function(t){
-  var qids=state.questions.filter(function(q){return q.theme===t&&Object.prototype.hasOwnProperty.call(state.answers,q.id)&&state.answers[q.id]!==null;}).map(function(q){return q.id;});
+  var qids=activeQuestions().filter(function(q){return q.theme===t&&Object.prototype.hasOwnProperty.call(state.answers,q.id)&&state.answers[q.id]!==null;}).map(function(q){return q.id;});
   if(qids.length<3)return;
   var best=CONFIG.candidates.map(function(c){return {c:c,s:scoreCandidate(c,qids,state.answers)};}).filter(function(x){return x.s.score!==null&&x.s.coverage>=CONFIG.minCoverage;}).sort(function(a,b){return b.s.score-a.s.score;})[0];
   out+='<p><b>'+esc(t)+'</b> — '+(best?esc(best.c.name)+' ('+Math.round(best.s.score)+' %, '+best.s.known+'/'+best.s.answered+' positions documentées)':'Pas assez de positions documentées pour établir un classement.')+'</p>';
@@ -216,7 +220,7 @@ function renderResults(){
 function save(){try{localStorage.setItem("quiz-presidentielles-2027",JSON.stringify(state.answers));}catch(e){}}
 function loadSaved(){try{var v=JSON.parse(localStorage.getItem("quiz-presidentielles-2027")||"{}");if(v&&typeof v==="object")state.answers=v;}catch(e){}}
 function renderCandidateNote(){
- $("#candidate-note").innerHTML="<b>Les dix personnalités retenues</b><p>"+CONFIG.candidates.map(function(c){return c.rank+". "+esc(c.name)+" ("+String(c.poll).replace(".",",")+" %)";}).join(" · ")+"</p><small>Classement indicatif d'après la moyenne des sondages du 27/10 au 11/12/2026. Il s'agit d'une photographie datée, pas d'une liste de candidatures officielles.</small>";
+ $("#candidate-note").innerHTML="<b>Les dix personnalités retenues</b><p>"+CONFIG.candidates.map(function(c){return c.rank+". "+esc(c.name)+" ("+String(c.poll).replace(".",",")+" %)";}).join(" · ")+"</p><small>Classement indicatif d’après la moyenne des sondages au 30/12/2026. Il s’agit d’une photographie datée, pas d’une liste de candidatures officielles.</small>";
 }
 function exportAnswers(){
  var blob=new Blob([JSON.stringify({version:2,answers:state.answers,source:"Quizz-Presidentielles"},null,2)],{type:"application/json"});
